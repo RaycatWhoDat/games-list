@@ -64,8 +64,8 @@ const saveBlurbs = (blurbs) => {
     const key = `${fields[0]}\u0000${fields[2]}`;
     if (!pending.has(key)) continue;
 
-    // Never overwrite an existing blurb; only fill an empty first slot.
-    if (fields.slice(BLURB_START).some(Boolean)) continue;
+    // Never overwrite an existing blurb in the first author's slot; other authors' blurbs are kept.
+    if (fields[BLURB_START]) continue;
 
     while (fields.length < BLURB_START) fields.push("");
     fields[BLURB_START] = pending.get(key);

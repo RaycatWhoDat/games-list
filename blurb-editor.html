@@ -94,7 +94,7 @@
             </p>
         </div>
         <div class="top-bar ph2 pv1 f5 bg-near-black white flex justify-between items-center flex-wrap">
-            <p class="ma0 pv1 lh-copy"><span class="remaining">0</span> games without blurbs</p>
+            <p class="ma0 pv1 lh-copy"><span class="remaining">0</span> games without your blurb</p>
             <p class="ma0 pv1 lh-copy"><span class="pending-count">0</span> pending</p>
         </div>
     </div>
@@ -112,7 +112,7 @@
             <button class="btn save-btn f5 athelas pv2 ph4 bg-near-black white" disabled>save</button>
         </div>
         <p class="status ma0 mt3 f6 gray tc" aria-live="polite"></p>
-        <p class="empty hidden f4 gray tc">Every game has a blurb. Nice.</p>
+        <p class="empty hidden f4 gray tc">Every game has your blurb. Nice.</p>
     </div>
 
     <div class="pending-wrap hidden w-80 mt4" style="max-width: 640px;">
@@ -154,7 +154,7 @@
             const pool = shuffle(csv.trim().split('\n').slice(1)
                 .map(parseRow)
                 .filter(([name]) => name)
-                .filter(fields => !fields.slice(4).some(Boolean))
+                .filter(fields => !fields[4])
                 .map(([name, rawImage, url]) => ({
                     name,
                     url,
@@ -246,7 +246,7 @@
                         : ` ${git.error}`;
                     statusElem.textContent = `Saved ${saved.length} blurb${saved.length === 1 ? '' : 's'} to games.csv.`
                         + gitNote
-                        + (skipped.length ? ` Skipped ${skipped.length} (already had a blurb or not found): ${skipped.map(unescape).join(', ')}` : '');
+                        + (skipped.length ? ` Skipped ${skipped.length} (already had your blurb or not found): ${skipped.map(unescape).join(', ')}` : '');
                 } catch (err) {
                     statusElem.textContent = `Save failed: ${err.message}`;
                 }
