@@ -554,10 +554,13 @@
                             const blurbsElem = document.createElement('div');
                             blurbsElem.classList.add('game-blurbs');
                             blurbsElem.append(...makeBlurbElems());
+                            blurbsElem.style.backgroundColor = blurbs[blurbs.length - 1].author.background;
                             faceElem.appendChild(blurbsElem);
 
                             entryElem.addEventListener('mouseenter', () => {
-                                blurbsElem.style.height = `${blurbsElem.scrollHeight}px`;
+                                const blurbsHeight = [...blurbsElem.children]
+                                    .reduce((total, blurbElem) => total + blurbElem.getBoundingClientRect().height, 0);
+                                blurbsElem.style.height = `${blurbsHeight}px`;
                             });
                             entryElem.addEventListener('mouseleave', () => {
                                 blurbsElem.style.height = '';
