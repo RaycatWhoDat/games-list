@@ -56,6 +56,17 @@ const noscriptHtmlPreamble = `<!doctype html>
             display: flex;
             flex-direction: column;
             min-height: 350px;
+            transition: box-shadow 200ms ease-out;
+        }
+
+        .image:hover {
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .image {
+                transition: none;
+            }
         }
 
         /* The image is either a direct child or wrapped in a link */
@@ -188,7 +199,7 @@ for (let i = 0; i < entries.length; i++) {
   listItem += `</li>`;
   textListItems.push(listItem);
 
-  let cardHtml = `        <div class="image ba bw1 b--near-black bg-light-gray athelas dim">\n`;
+  let cardHtml = `        <div class="image ba bw1 b--near-black bg-light-gray athelas">\n`;
 
   if (url) {
     cardHtml += `            <a href="${url}" target="_blank" rel="noopener">\n`;

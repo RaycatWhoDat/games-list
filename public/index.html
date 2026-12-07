@@ -56,6 +56,7 @@
         .games .image {
             display: flex;
             flex-direction: column;
+            transition: box-shadow 200ms ease-out;
         }
 
         /* Needed because .games .image above outranks the plain .hidden rule */
@@ -63,11 +64,59 @@
             display: none;
         }
 
-        .games .image img {
+        .games .image:hover {
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .games .in-focus img {
             flex: 1 0 auto;
             width: 100%;
             height: auto;
             aspect-ratio: 16 / 9;
+        }
+
+        .card-sizer {
+            visibility: hidden;
+        }
+
+        .card-sizer-image {
+            aspect-ratio: 16 / 9;
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .games .card-face img {
+            flex: 1 1 0;
+            min-height: 0;
+        }
+
+        .game-blurbs {
+            flex: none;
+            height: 0;
+            overflow: hidden;
+            transition: height 300ms ease-out;
+        }
+
+        .card-face .game-blurb {
+            display: block;
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+            .game-blurbs {
+                height: auto !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .games .image,
+            .game-blurbs {
+                transition: none;
+            }
         }
 
         .game-name,
@@ -119,11 +168,11 @@
             justify-items: stretch;
         }
 
-     .search-names {
-         border: 2px solid black;
-         outline: none;
-     }
-     
+        .search-names {
+            border: 2px solid black;
+            outline: none;
+        }
+
         /* BEGIN NOSCRIPT */
 
         .games-text-list {
@@ -250,7 +299,7 @@
     </div>
 
     <div class="focus invisible hidden w-80 mt5 mb4 flex justify-between athelas bg-light-gray pa4">
-        <div class="focus-image image w-50 ma0 pa0 ba bw3 b--silver dim pointer">
+        <div class="focus-image image w-50 ma0 pa0 ba bw3 b--silver pointer">
             <img src="https://placehold.co/500x350" />
         </div>
         <div class="focus-description w-50 flex flex-column justify-center items-center tc pv2 ph4">
@@ -435,7 +484,7 @@
                         focusElem.classList.remove('invisible');
 
                         const inFocusElem = document.createElement('div');
-                        inFocusElem.classList.add('in-focus', 'image', 'ba', 'b--dashed', 'bw1', 'b--silver', 'bg-light-gray', 'usn', 'athelas', 'dim', 'pointer');
+                        inFocusElem.classList.add('in-focus', 'image', 'ba', 'b--dashed', 'bw1', 'b--silver', 'bg-light-gray', 'usn', 'athelas', 'pointer');
                         inFocusElem.style.minHeight = ITEM_HEIGHT;
 
                         const inFocusImageElem = document.createElement('img');
@@ -473,24 +522,52 @@
                             imageElem.src = image;
                         }
 
-                        entryElem.appendChild(imageElem);
+                        const makeNameElem = () => {
+                            const textElem = document.createElement('span');
+                            textElem.classList.add('game-name');
+                            textElem.textContent = name.replaceAll(`&quot;`, `"`);
+                            return textElem;
+                        };
 
-                        const textElem = document.createElement('span');
-                        textElem.classList.add('game-name');
-                        textElem.textContent = name.replaceAll(`&quot;`, `"`);
-                        entryElem.appendChild(textElem);
-
-                        blurbs.forEach(({ author, text }) => {
+                        const makeBlurbElems = () => blurbs.map(({ author, text }) => {
                             const blurbElem = document.createElement('span');
                             blurbElem.classList.add('game-blurb');
                             blurbElem.style.backgroundColor = author.background;
                             blurbElem.style.color = author.color;
                             blurbElem.textContent = text;
-                            entryElem.appendChild(blurbElem);
+                            return blurbElem;
                         });
 
+                        const sizerElem = document.createElement('div');
+                        sizerElem.classList.add('card-sizer', 'flex', 'flex-column');
+                        sizerElem.setAttribute('aria-hidden', 'true');
+                        const sizerImageElem = document.createElement('div');
+                        sizerImageElem.classList.add('card-sizer-image');
+                        sizerElem.append(sizerImageElem, makeNameElem(), ...makeBlurbElems());
+                        entryElem.appendChild(sizerElem);
+
+                        const faceElem = document.createElement('div');
+                        faceElem.classList.add('card-face');
+                        faceElem.append(imageElem, makeNameElem());
+
+                        if (blurbs.length > 0) {
+                            const blurbsElem = document.createElement('div');
+                            blurbsElem.classList.add('game-blurbs');
+                            blurbsElem.append(...makeBlurbElems());
+                            faceElem.appendChild(blurbsElem);
+
+                            entryElem.addEventListener('mouseenter', () => {
+                                blurbsElem.style.height = `${blurbsElem.scrollHeight}px`;
+                            });
+                            entryElem.addEventListener('mouseleave', () => {
+                                blurbsElem.style.height = '';
+                            });
+                        }
+
+                        entryElem.appendChild(faceElem);
+
                         if (url) {
-                            entryElem.classList.add('dim', 'pointer');
+                            entryElem.classList.add('pointer');
 
                             entryElem.addEventListener('click', () => {
                                 window.open(url, '_blank').focus();
